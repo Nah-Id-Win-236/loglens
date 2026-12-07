@@ -29,7 +29,7 @@ The extended evaluation executes six deliberately faulty FastAPI handlers and ch
 
 ## Cost
 
-The app runs on your computer with no paid API, hosting, subscription, or cloud CI requirement. Optional AI uses a local Ollama model; model downloads are not automatic. GitHub Actions is not enabled, so pushing this private repository will not start hosted runners.
+The app runs on your computer with no paid API, hosting, subscription, or cloud CI requirement. Optional AI uses a local Ollama model; model downloads are not automatic. No GitHub Actions workflow is included, so pushing this repository will not start hosted runners.
 
 ## Run locally
 
@@ -182,5 +182,7 @@ curl http://127.0.0.1:8000/api/analyses \
 5. Add browser end-to-end tests for upload, resolution saving, search and history.
 
 Built with AI assistance from Codex. The walkthrough and benchmark make the implementation and its limitations inspectable. MIT licensed.
+
+See [LICENSE](LICENSE) for the project's terms and [third-party notices](THIRD_PARTY_NOTICES.md) for dependency licences. Optional AI software and model weights retain their own terms and are installed separately.
 
 The executable API demo and agent-reviewed local-model evaluation provide a reproducible starting point. Developer feedback and a genuinely held-out incident set remain future work.
