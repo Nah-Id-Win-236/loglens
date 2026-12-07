@@ -17,6 +17,10 @@ LogLens combines a deterministic analysis baseline, TF-IDF incident retrieval, a
 - Optionally add structured, evidence-cited hypotheses from a locally running Ollama model.
 - Inspect the API at `/docs` and reproduce the benchmark and tests.
 
+## Cost
+
+The app runs on your computer with no paid API, hosting, subscription, or cloud CI requirement. Optional AI uses a local Ollama model; model downloads are not automatic. GitHub Actions is not enabled, so pushing this private repository will not start hosted runners.
+
 ## Run locally
 
 Python 3.11 or newer is required. The standard workflow needs no API key or AI model.
@@ -76,7 +80,7 @@ The test suite covers grouping, separate failing frames, evidence references, re
 
 The evaluation uses **14 curated synthetic examples**, including two negative examples, and six demo-library retrieval queries. It reports exception-extraction matches, retrieval top-1 hits, and evidence-reference validity. This is a smoke benchmark, **not an estimate of real-world root-cause accuracy**. It does not evaluate a live LLM. See [evaluation methodology](docs/evaluation.md) for limitations and how to extend it.
 
-GitHub Actions runs lint, tests, JavaScript syntax checks, and the evaluation on Python 3.11 and 3.13.
+All checks run locally at no service cost. An inactive GitHub Actions example is included in `docs/ci-template.yml` for future use; no automatic or manual cloud workflow is enabled in this repository.
 
 ## Architecture
 
