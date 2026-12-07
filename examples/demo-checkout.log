@@ -1,0 +1,8 @@
+ERROR scenario=checkout request failed
+Traceback (most recent call last):
+  File "<project>\demo\buggy_api.py", line 117, in run
+    return run_scenario(scenario, fixed)
+  File "<project>\demo\buggy_api.py", line 75, in run_scenario
+    return {"user_id": payload["user_id"]}
+                       ~~~~~~~^^^^^^^^^^^
+KeyError: 'user_id'

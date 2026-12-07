@@ -6,6 +6,14 @@ A local developer tool that turns Python tracebacks and application logs into gr
 
 LogLens combines a deterministic analysis baseline, TF-IDF incident retrieval, and an **optional local LLM through Ollama**. The interface clearly distinguishes observations, pattern-based hypotheses, model-generated hypotheses, synthetic examples, and user-recorded fixes.
 
+## Portfolio demonstration
+
+See the [portfolio brief](docs/portfolio.md), [two-minute guided screenshot tour](docs/demo.html), and [live demo instructions](docs/demo.md). The [architecture diagram](docs/images/architecture.svg) shows the shared local pipeline.
+
+![LogLens investigation with an executed demo API traceback](docs/images/api-investigation.jpg)
+
+The extended evaluation executes six deliberately faulty FastAPI handlers and checks their corrected versions. It passes **10/10 extraction cases**, **24/24 evidence checks**, and **12/12 synthetic secret sentinels**. The test suite has **48 passing tests**. A separate local-model review found **4 useful and 2 partial responses** across six faults; valid citations did not prevent unsupported details. Read the [AI review and limitations](docs/ai-review.md). These are controlled experiments, not production accuracy estimates. The [developer feedback exercise](docs/feedback.md) is prepared; no external feedback has been collected.
+
 ## What you can do
 
 - Paste a log, upload a text file, or try four synthetic application samples.
@@ -174,3 +182,5 @@ curl http://127.0.0.1:8000/api/analyses \
 5. Add browser end-to-end tests for upload, resolution saving, search and history.
 
 Built with AI assistance from Codex. The walkthrough and benchmark make the implementation and its limitations inspectable. MIT licensed.
+
+The executable API demo and agent-reviewed local-model evaluation provide a reproducible starting point. Developer feedback and a genuinely held-out incident set remain future work.

@@ -1,0 +1,16 @@
+ERROR scenario=upstream request failed
+Traceback (most recent call last):
+  File "<project>\demo\buggy_api.py", line 117, in run
+    return run_scenario(scenario, fixed)
+  File "<project>\demo\buggy_api.py", line 99, in run_scenario
+    return json.loads(body)
+           ~~~~~~~~~~^^^^^^
+  File "<python>/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "<python>/decoder.py", line 344, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>/decoder.py", line 362, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)

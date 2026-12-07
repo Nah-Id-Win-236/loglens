@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>LogLens: two-minute guided demo</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f5ef;
+      color: #18252a;
+      font:
+        17px/1.5 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 1250px;
+      margin: auto;
+      padding: 28px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #ccd1c4;
+      padding-bottom: 16px;
+    }
+    .brand {
+      font-size: 27px;
+      font-weight: 750;
+    }
+    .tag {
+      font-size: 13px;
+    }
+    .stage {
+      display: grid;
+      grid-template-columns: 1fr 1.55fr;
+      gap: 30px;
+      padding: 28px 0;
+      min-height: 580px;
+    }
+    h1 {
+      font-size: 38px;
+      line-height: 1.1;
+      letter-spacing: -1px;
+    }
+    p {
+      color: #53615f;
+    }
+    .number {
+      color: #668535;
+      font-weight: bold;
+    }
+    figure {
+      margin: 0;
+      background: white;
+      border: 1px solid #d8ded2;
+      border-radius: 14px;
+      padding: 10px;
+      height: 560px;
+      overflow: auto;
+    }
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    figcaption {
+      font-size: 12px;
+      color: #53615f;
+      margin: 8px;
+    }
+    button {
+      font: inherit;
+      border: 1px solid #a9b399;
+      border-radius: 7px;
+      background: white;
+      color: #18252a;
+      padding: 10px 18px;
+      cursor: pointer;
+    }
+    button.primary {
+      background: #253b35;
+      color: white;
+    }
+    button:focus-visible {
+      outline: 3px solid #7fa33a;
+      outline-offset: 3px;
+    }
+    .controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    progress {
+      width: 100%;
+      accent-color: #668535;
+      height: 10px;
+    }
+    .note {
+      font-size: 13px;
+    }
+    .summary {
+      border-top: 1px solid #ccd1c4;
+      padding-top: 14px;
+      font-size: 14px;
+    }
+    @media (max-width: 800px) {
+      .stage {
+        grid-template-columns: 1fr;
+      }
+      h1 {
+        font-size: 30px;
+      }
+      figure {
+        height: 450px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        scroll-behavior: auto;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <span class="brand"
+        >LogLens <span class="tag">Portfolio demonstration</span></span
+      ><span class="tag">Local execution. No paid API.</span>
+    </header>
+    <div class="stage">
+      <section aria-live="polite">
+        <span class="number" id="step"></span>
+        <h1 id="title"></h1>
+        <p id="caption"></p>
+        <p class="note">
+          Actual app screenshots with guided captions. This is a two-minute
+          screenshot tour, not a screen recording. Scroll the screenshot to
+          inspect details.
+        </p>
+      </section>
+      <figure>
+        <img id="image" alt="" />
+        <figcaption>
+          Captured from the running local LogLens application.
+        </figcaption>
+      </figure>
+    </div>
+    <progress
+      id="progress"
+      max="120"
+      value="0"
+      aria-label="Demo progress"
+    ></progress>
+    <div class="controls">
+      <button id="previous">Previous</button
+      ><button class="primary" id="play">Play two-minute tour</button
+      ><button id="next">Next</button
+      ><span id="time" aria-live="off">0:00 / 2:00</span>
+    </div>
+    <p class="summary">
+      Python / FastAPI / SQLite / TF-IDF / local Ollama. Controlled failures are
+      reproducible; production accuracy and developer productivity have not been
+      established.
+    </p>
+  </main>
+  <script>
+    const slides = [
+      [
+        "Turn a traceback into an investigation",
+        "An executed FastAPI demo handler tries to read a missing user_id. LogLens groups the failure and gives the developer a place to start.",
+        "images/api-investigation.jpg",
+      ],
+      [
+        "Follow the source evidence",
+        "The failing expression and exception are linked to physical log lines. Deterministic parsing and pattern checks work without an AI model.",
+        "images/api-investigation.jpg",
+      ],
+      [
+        "Treat AI as a debugging lead",
+        "An optional local Qwen model suggests a missing field. Its output stays labelled unverified. Schema and permitted-line checks cannot guarantee correctness.",
+        "images/api-investigation.jpg",
+      ],
+      [
+        "Check the fix before recording it",
+        "The corrected checkout handler validates user_id and returns HTTP 422 instead of HTTP 500. Six fault scenarios have executable corrected paths.",
+        "images/fix-library.jpg",
+      ],
+      [
+        "Build a memory of useful fixes",
+        "The verified demo resolution is saved in SQLite and found in the incident library. TF-IDF similarity ranks related cases; it is not a probability that the fix applies.",
+        "images/fix-library.jpg",
+      ],
+      [
+        "Show evidence and limitations",
+        "48 tests pass. The API harness passes 10 extraction cases, 24 evidence checks and 12 secret sentinels. AI review: 4 useful, 2 partial responses. External developer feedback is still pending.",
+        "images/investigation.jpg",
+      ],
+    ];
+    let seconds = 0,
+      playing = false,
+      timer = null;
+    const byId = (id) => document.getElementById(id);
+    function render() {
+      const index = Math.min(5, Math.floor(seconds / 20));
+      const [title, caption, image] = slides[index];
+      byId("step").textContent = `${String(index + 1).padStart(2, "0")} / 06`;
+      byId("title").textContent = title;
+      byId("caption").textContent = caption;
+      byId("image").alt = title + " - captured LogLens interface";
+      if (byId("image").getAttribute("src") !== image) {
+        byId("image").src = image;
+        byId("image").alt = title + " — captured LogLens interface";
+        byId("image").parentElement.scrollTop = 0;
+      }
+      byId("progress").value = seconds;
+      byId("time").textContent =
+        `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")} / 2:00`;
+      byId("play").textContent = playing
+        ? "Pause"
+        : seconds >= 120
+          ? "Replay tour"
+          : "Play two-minute tour";
+    }
+    function pause() {
+      playing = false;
+      clearInterval(timer);
+      render();
+    }
+    byId("play").onclick = () => {
+      if (playing) {
+        pause();
+        return;
+      }
+      if (seconds >= 120) seconds = 0;
+      playing = true;
+      render();
+      timer = setInterval(() => {
+        seconds++;
+        if (seconds >= 120) pause();
+        else render();
+      }, 1000);
+    };
+    byId("next").onclick = () => {
+      pause();
+      seconds = Math.min(100, (Math.floor(seconds / 20) + 1) * 20);
+      render();
+    };
+    byId("previous").onclick = () => {
+      pause();
+      seconds = Math.max(0, (Math.floor(seconds / 20) - 1) * 20);
+      render();
+    };
+    render();
+  </script>
+</html>

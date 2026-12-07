@@ -1,5 +1,13 @@
 # Evaluation methodology
 
+## Executed API fault evaluation
+
+Run `python -m scripts.evaluate_demo` after installing the development dependencies. Six HTTP handlers deliberately reproduce missing fields, invalid quantities, empty metrics, missing profiles, malformed upstream content and SQLite write contention. Each handler also has an executed corrected path. A repeated-error case, JSONL variant and two negative controls bring this suite to 10 cases. The saved [results](../examples/demo-evaluation.json) report 10/10 extraction cases, 24/24 source references and 12/12 masked synthetic secret sentinels.
+
+These logs are runtime-generated from a developer-authored fault harness, not collected from production. The upstream response is a fixture; no network service is contacted. Absolute traceback paths are replaced with portable project/interpreter labels before publication. The answer key is the known injected fault, and the same author built the harness and analyzer. This is useful integration evidence, not an independent estimate of general accuracy. Sentinel coverage is narrow and does not establish complete secret detection.
+
+`python -m scripts.evaluate_demo --ai --output examples/demo-ai-evaluation.json` adds six local-model requests. The [agent review](ai-review.md) separately assesses evidence support and practical usefulness, including partial/misleading output. No external developer ratings or debugging-speed improvements have been measured. Do not combine this suite and the older smoke benchmark into one accuracy number.
+
 ## What is measured
 
 `scripts/evaluate.py` uses 18 hand-curated synthetic examples in `examples/evaluation.json`:

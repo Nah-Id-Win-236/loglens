@@ -1,0 +1,8 @@
+ERROR scenario=metrics request failed
+Traceback (most recent call last):
+  File "<project>\demo\buggy_api.py", line 117, in run
+    return run_scenario(scenario, fixed)
+  File "<project>\demo\buggy_api.py", line 87, in run_scenario
+    return {"average": sum(values) / len(values)}
+                       ~~~~~~~~~~~~^~~~~~~~~~~~~
+ZeroDivisionError: division by zero

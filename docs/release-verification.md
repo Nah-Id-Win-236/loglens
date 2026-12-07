@@ -4,6 +4,8 @@ Checked on Windows with Python 3.13 on 7 December 2026.
 
 ## Automated checks
 
+Portfolio follow-up: 48 tests now pass, including the executable demo harness. Its 10 extraction cases, 24 evidence checks and 12 redaction sentinels pass; all six corrected API paths execute. Six local-model responses were saved and reviewed: four useful and two partial. See [the portfolio brief](portfolio.md) for the demo, screenshots and limitations. External participant feedback is pending.
+
 - 46 unit/API tests passed.
 - Ruff lint and Python syntax/format checks passed.
 - The browser JavaScript passed Node's syntax check.

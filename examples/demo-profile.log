@@ -1,0 +1,8 @@
+ERROR scenario=profile request failed
+Traceback (most recent call last):
+  File "<project>\demo\buggy_api.py", line 117, in run
+    return run_scenario(scenario, fixed)
+  File "<project>\demo\buggy_api.py", line 92, in run_scenario
+    return {"name": profile.name}
+                    ^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'name'

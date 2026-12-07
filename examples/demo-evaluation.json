@@ -1,0 +1,632 @@
+{
+  "scope": "Controlled faults executed in a local demo API; not production logs or an independent accuracy benchmark.",
+  "model": null,
+  "extraction": {
+    "passed": 10,
+    "total": 10
+  },
+  "references": {
+    "valid": 24,
+    "total": 24
+  },
+  "redaction": {
+    "masked": 12,
+    "total": 12
+  },
+  "corrected_paths": 6,
+  "results": [
+    {
+      "case": "checkout",
+      "expected": [
+        [
+          "KeyError",
+          1
+        ]
+      ],
+      "observed": [
+        [
+          "KeyError",
+          1
+        ]
+      ],
+      "extraction_pass": true,
+      "references_valid": 3,
+      "references_total": 3,
+      "ground_truth": {
+        "kind": "KeyError",
+        "cause": "The checkout payload omits user_id, but the code indexes it directly.",
+        "fix": "Validate required user_id at the input boundary and return a validation error."
+      },
+      "corrected_response": {
+        "log": "ERROR scenario=checkout request failed\nTraceback (most recent call last):\n  File \"<project>\\demo\\buggy_api.py\", line 117, in run\n    return run_scenario(scenario, fixed)\n  File \"<project>\\demo\\buggy_api.py\", line 75, in run_scenario\n    return {\"user_id\": payload[\"user_id\"]}\n                       ~~~~~~~^^^^^^^^^^^\nKeyError: 'user_id'\n",
+        "fixed_status": 422,
+        "fixed_body": {
+          "detail": "user_id is required"
+        }
+      },
+      "incidents": [
+        {
+          "id": "65f46c1051ed46c5a9c0369a8f719737",
+          "fingerprint": "bf4ea256711b0e86",
+          "kind": "KeyError",
+          "severity": "error",
+          "message": "'user_id'",
+          "occurrences": 1,
+          "evidence": [
+            {
+              "line": 5,
+              "text": "  File \"<project>\\demo\\buggy_api.py\", line 75, in run_scenario"
+            },
+            {
+              "line": 6,
+              "text": "    return {\"user_id\": payload[\"user_id\"]}"
+            },
+            {
+              "line": 8,
+              "text": "KeyError: 'user_id'"
+            }
+          ],
+          "observation": "A mapping lookup requested a key that was absent.",
+          "hypothesis": "An input payload or configuration may be missing a required field.",
+          "checks": [
+            "Inspect the mapping and requested key at the cited frame.",
+            "Validate required fields at the input boundary; use a default only if absence is valid."
+          ],
+          "matches": [
+            {
+              "id": "demo-key",
+              "title": "Missing user_id in an incoming payload",
+              "resolution": "Synthetic example: validate user_id at the API boundary and return a descriptive validation error instead of indexing an unchecked dictionary.",
+              "similarity": 0.325,
+              "source": "demo"
+            }
+          ],
+          "ai": null,
+          "resolution": null
+        }
+      ]
+    },
+    {
+      "case": "quantity",
+      "expected": [
+        [
+          "ValueError",
+          1
+        ]
+      ],
+      "observed": [
+        [
+          "ValueError",
+          1
+        ]
+      ],
+      "extraction_pass": true,
+      "references_valid": 3,
+      "references_total": 3,
+      "ground_truth": {
+        "kind": "ValueError",
+        "cause": "A CSV quantity contains 'unknown', which int() cannot parse.",
+        "fix": "Reject nonnumeric quantities with a clear input validation response."
+      },
+      "corrected_response": {
+        "log": "ERROR scenario=quantity request failed\nTraceback (most recent call last):\n  File \"<project>\\demo\\buggy_api.py\", line 117, in run\n    return run_scenario(scenario, fixed)\n  File \"<project>\\demo\\buggy_api.py\", line 82, in run_scenario\n    return {\"quantity\": int(raw)}\n                        ~~~^^^^^\nValueError: invalid literal for int() with base 10: 'unknown'\n",
+        "fixed_status": 422,
+        "fixed_body": {
+          "detail": "quantity must be a nonnegative integer"
+        }
+      },
+      "incidents": [
+        {
+          "id": "0135ba11ae174deda5a5f69b61c3b688",
+          "fingerprint": "b351f161278ccaac",
+          "kind": "ValueError",
+          "severity": "error",
+          "message": "invalid literal for int() with base 10: 'unknown'",
+          "occurrences": 1,
+          "evidence": [
+            {
+              "line": 5,
+              "text": "  File \"<project>\\demo\\buggy_api.py\", line 82, in run_scenario"
+            },
+            {
+              "line": 6,
+              "text": "    return {\"quantity\": int(raw)}"
+            },
+            {
+              "line": 8,
+              "text": "ValueError: invalid literal for int() with base 10: 'unknown'"
+            }
+          ],
+          "observation": "An operation received a value it could not accept.",
+          "hypothesis": "Parsing or validation may be receiving malformed or out-of-range input.",
+          "checks": [
+            "Inspect the failing value and the operation's accepted format.",
+            "Add boundary validation and a regression case for this input."
+          ],
+          "matches": [
+            {
+              "id": "demo-value",
+              "title": "Malformed numeric field reached a parser",
+              "resolution": "Synthetic example: validate the numeric field before conversion and handle invalid input with an explicit validation response.",
+              "similarity": 0.444,
+              "source": "demo"
+            }
+          ],
+          "ai": null,
+          "resolution": null
+        }
+      ]
+    },
+    {
+      "case": "metrics",
+      "expected": [
+        [
+          "ZeroDivisionError",
+          1
+        ]
+      ],
+      "observed": [
+        [
+          "ZeroDivisionError",
+          1
+        ]
+      ],
+      "extraction_pass": true,
+      "references_valid": 3,
+      "references_total": 3,
+      "ground_truth": {
+        "kind": "ZeroDivisionError",
+        "cause": "The metrics window is empty, so len(values) is zero.",
+        "fix": "Return an explicit no-data result when the metrics window is empty."
+      },
+      "corrected_response": {
+        "log": "ERROR scenario=metrics request failed\nTraceback (most recent call last):\n  File \"<project>\\demo\\buggy_api.py\", line 117, in run\n    return run_scenario(scenario, fixed)\n  File \"<project>\\demo\\buggy_api.py\", line 87, in run_scenario\n    return {\"average\": sum(values) / len(values)}\n                       ~~~~~~~~~~~~^~~~~~~~~~~~~\nZeroDivisionError: division by zero\n",
+        "fixed_status": 200,
+        "fixed_body": {
+          "average": null,
+          "detail": "No observations in this window"
+        }
+      },
+      "incidents": [
+        {
+          "id": "6b7247288e294c4eb58656cd9d893131",
+          "fingerprint": "538b3acb676e0570",
+          "kind": "ZeroDivisionError",
+          "severity": "error",
+          "message": "division by zero",
+          "occurrences": 1,
+          "evidence": [
+            {
+              "line": 5,
+              "text": "  File \"<project>\\demo\\buggy_api.py\", line 87, in run_scenario"
+            },
+            {
+              "line": 6,
+              "text": "    return {\"average\": sum(values) / len(values)}"
+            },
+            {
+              "line": 8,
+              "text": "ZeroDivisionError: division by zero"
+            }
+          ],
+          "observation": "An arithmetic operation attempted division by zero.",
+          "hypothesis": "A denominator derived from empty or unexpected input may have reached this operation.",
+          "checks": [
+            "Trace the denominator at the failing frame.",
+            "Define the intended behaviour for zero or empty input and add a regression test."
+          ],
+          "matches": [],
+          "ai": null,
+          "resolution": null
+        }
+      ]
+    },
+    {
+      "case": "profile",
+      "expected": [
+        [
+          "AttributeError",
+          1
+        ]
+      ],
+      "observed": [
+        [
+          "AttributeError",
+          1
+        ]
+      ],
+      "extraction_pass": true,
+      "references_valid": 3,
+      "references_total": 3,
+      "ground_truth": {
+        "kind": "AttributeError",
+        "cause": "A missing profile is represented by None; the code accesses its name.",
+        "fix": "Handle a missing profile before reading its attributes; return not found."
+      },
+      "corrected_response": {
+        "log": "ERROR scenario=profile request failed\nTraceback (most recent call last):\n  File \"<project>\\demo\\buggy_api.py\", line 117, in run\n    return run_scenario(scenario, fixed)\n  File \"<project>\\demo\\buggy_api.py\", line 92, in run_scenario\n    return {\"name\": profile.name}\n                    ^^^^^^^^^^^^\nAttributeError: 'NoneType' object has no attribute 'name'\n",
+        "fixed_status": 404,
+        "fixed_body": {
+          "detail": "Profile not found"
+        }
+      },
+      "incidents": [
+        {
+          "id": "f127a788cda1423da31faccd7af08247",
+          "fingerprint": "af71906b85778cf6",
+          "kind": "AttributeError",
+          "severity": "error",
+          "message": "'NoneType' object has no attribute 'name'",
+          "occurrences": 1,
+          "evidence": [
+            {
+              "line": 5,
+              "text": "  File \"<project>\\demo\\buggy_api.py\", line 92, in run_scenario"
+            },
+            {
+              "line": 6,
+              "text": "    return {\"name\": profile.name}"
+            },
+            {
+              "line": 8,
+              "text": "AttributeError: 'NoneType' object has no attribute 'name'"
+            }
+          ],
+          "observation": "An object did not provide the requested attribute.",
+          "hypothesis": "An unexpected object type, including None, may have reached this code.",
+          "checks": [
+            "Inspect the object's type and the attribute at the cited frame.",
+            "Trace the return value that produced this object and validate the boundary."
+          ],
+          "matches": [
+            {
+              "id": "demo-none",
+              "title": "Missing lookup result was used as an object",
+              "resolution": "Synthetic example: handle the not-found return value at the lookup boundary and test the empty-result path.",
+              "similarity": 0.461,
+              "source": "demo"
+            }
+          ],
+          "ai": null,
+          "resolution": null
+        }
+      ]
+    },
+    {
+      "case": "upstream",
+      "expected": [
+        [
+          "JSONDecodeError",
+          1
+        ]
+      ],
+      "observed": [
+        [
+          "JSONDecodeError",
+          1
+        ]
+      ],
+      "extraction_pass": true,
+      "references_valid": 3,
+      "references_total": 3,
+      "ground_truth": {
+        "kind": "JSONDecodeError",
+        "cause": "An upstream response contains an HTML error page rather than JSON.",
+        "fix": "Check status and content type before decoding; handle an invalid response."
+      },
+      "corrected_response": {
+        "log": "ERROR scenario=upstream request failed\nTraceback (most recent call last):\n  File \"<project>\\demo\\buggy_api.py\", line 117, in run\n    return run_scenario(scenario, fixed)\n  File \"<project>\\demo\\buggy_api.py\", line 99, in run_scenario\n    return json.loads(body)\n           ~~~~~~~~~~^^^^^^\n  File \"<python>/__init__.py\", line 346, in loads\n    return _default_decoder.decode(s)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^\n  File \"<python>/decoder.py\", line 344, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<python>/decoder.py\", line 362, in raw_decode\n    raise JSONDecodeError(\"Expecting value\", s, err.value) from None\njson.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)\n",
+        "fixed_status": 502,
+        "fixed_body": {
+          "detail": "Upstream returned an invalid response"
+        }
+      },
+      "incidents": [
+        {
+          "id": "1ca2eb4f47bf46fa9cc49c05acd48dc7",
+          "fingerprint": "b6c8fa9b8ef6fcca",
+          "kind": "JSONDecodeError",
+          "severity": "error",
+          "message": "Expecting value: line 1 column 1 (char 0)",
+          "occurrences": 1,
+          "evidence": [
+            {
+              "line": 14,
+              "text": "  File \"<python>/decoder.py\", line 362, in raw_decode"
+            },
+            {
+              "line": 15,
+              "text": "    raise JSONDecodeError(\"Expecting value\", s, err.value) from None"
+            },
+            {
+              "line": 16,
+              "text": "json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+            }
+          ],
+          "observation": "The JSON decoder rejected the input document.",
+          "hypothesis": "The response or file may contain malformed JSON, an empty body, or non-JSON content.",
+          "checks": [
+            "Inspect the input and response content type without exposing secrets.",
+            "Check HTTP status before decoding and handle malformed responses explicitly."
+          ],
+          "matches": [
+            {
+              "id": "demo-none",
+              "title": "Missing lookup result was used as an object",
+              "resolution": "Synthetic example: handle the not-found return value at the lookup boundary and test the empty-result path.",
+              "similarity": 0.133,
+              "source": "demo"
+            }
+          ],
+          "ai": null,
+          "resolution": null
+        }
+      ]
+    },
+    {
+      "case": "inventory",
+      "expected": [
+        [
+          "OperationalError",
+          1
+        ]
+      ],
+      "observed": [
+        [
+          "OperationalError",
+          1
+        ]
+      ],
+      "extraction_pass": true,
+      "references_valid": 3,
+      "references_total": 3,
+      "ground_truth": {
+        "kind": "OperationalError",
+        "cause": "A second SQLite writer runs while another connection holds a write lock.",
+        "fix": "Finish the first transaction before the second write; keep transactions short."
+      },
+      "corrected_response": {
+        "log": "ERROR scenario=inventory request failed\nTraceback (most recent call last):\n  File \"<project>\\demo\\buggy_api.py\", line 117, in run\n    return run_scenario(scenario, fixed)\n  File \"<project>\\demo\\buggy_api.py\", line 101, in run_scenario\n    return inventory(fixed)\n  File \"<project>\\demo\\buggy_api.py\", line 61, in inventory\n    second.execute(\"UPDATE stock SET quantity = 3\")\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsqlite3.OperationalError: database is locked\n",
+        "fixed_status": 200,
+        "fixed_body": {
+          "quantity": 3
+        }
+      },
+      "incidents": [
+        {
+          "id": "4233c7aa19b949528b07cd3e1dce1179",
+          "fingerprint": "00e88d8e78ee65ee",
+          "kind": "OperationalError",
+          "severity": "error",
+          "message": "database is locked",
+          "occurrences": 1,
+          "evidence": [
+            {
+              "line": 7,
+              "text": "  File \"<project>\\demo\\buggy_api.py\", line 61, in inventory"
+            },
+            {
+              "line": 8,
+              "text": "    second.execute(\"UPDATE stock SET quantity = 3\")"
+            },
+            {
+              "line": 10,
+              "text": "sqlite3.OperationalError: database is locked"
+            }
+          ],
+          "observation": "A database operation failed at runtime.",
+          "hypothesis": "Database availability, locking, schema state, or connection configuration may be involved.",
+          "checks": [
+            "Read the exact database error and check connection health.",
+            "Check locks, schema migrations and transaction lifetime as appropriate."
+          ],
+          "matches": [
+            {
+              "id": "demo-db",
+              "title": "SQLite transaction kept a database locked",
+              "resolution": "Synthetic example: shorten the write transaction and ensure connections close after use. Review concurrent writers before changing the busy timeout.",
+              "similarity": 0.408,
+              "source": "demo"
+            }
+          ],
+          "ai": null,
+          "resolution": null
+        }
+      ]
+    },
+    {
+      "case": "repeated-quantity",
+      "expected": [
+        [
+          "ValueError",
+          3
+        ]
+      ],
+      "observed": [
+        [
+          "ValueError",
+          3
+        ]
+      ],
+      "extraction_pass": true,
+      "references_valid": 5,
+      "references_total": 5,
+      "ground_truth": null,
+      "corrected_response": null,
+      "incidents": [
+        {
+          "id": "a47ec2fae69949c69fdb66a4aa3b8182",
+          "fingerprint": "b351f161278ccaac",
+          "kind": "ValueError",
+          "severity": "error",
+          "message": "invalid literal for int() with base 10: 'unknown'",
+          "occurrences": 3,
+          "evidence": [
+            {
+              "line": 5,
+              "text": "  File \"<project>\\demo\\buggy_api.py\", line 82, in run_scenario"
+            },
+            {
+              "line": 6,
+              "text": "    return {\"quantity\": int(raw)}"
+            },
+            {
+              "line": 8,
+              "text": "ValueError: invalid literal for int() with base 10: 'unknown'"
+            },
+            {
+              "line": 16,
+              "text": "ValueError: invalid literal for int() with base 10: 'unknown'"
+            },
+            {
+              "line": 24,
+              "text": "ValueError: invalid literal for int() with base 10: 'unknown'"
+            }
+          ],
+          "observation": "An operation received a value it could not accept.",
+          "hypothesis": "Parsing or validation may be receiving malformed or out-of-range input.",
+          "checks": [
+            "Inspect the failing value and the operation's accepted format.",
+            "Add boundary validation and a regression case for this input."
+          ],
+          "matches": [
+            {
+              "id": "demo-value",
+              "title": "Malformed numeric field reached a parser",
+              "resolution": "Synthetic example: validate the numeric field before conversion and handle invalid input with an explicit validation response.",
+              "similarity": 0.444,
+              "source": "demo"
+            }
+          ],
+          "ai": null,
+          "resolution": null
+        }
+      ]
+    },
+    {
+      "case": "json-checkout",
+      "expected": [
+        [
+          "KeyError",
+          1
+        ]
+      ],
+      "observed": [
+        [
+          "KeyError",
+          1
+        ]
+      ],
+      "extraction_pass": true,
+      "references_valid": 1,
+      "references_total": 1,
+      "ground_truth": null,
+      "corrected_response": null,
+      "incidents": [
+        {
+          "id": "7bd1af2924404a239689ba286464f57b",
+          "fingerprint": "bf4ea256711b0e86",
+          "kind": "KeyError",
+          "severity": "error",
+          "message": "'user_id'",
+          "occurrences": 1,
+          "evidence": [
+            {
+              "line": 1,
+              "text": "{\"level\": \"ERROR\", \"exc_info\": \"ERROR scenario=checkout request failed\\nTraceback (most recent call last):\\n  File \\\"<project>\\\\demo\\\\buggy_api.py\\\", line 117, in run\\n    return run_scenario(scenario, fixed)\\n  File \\\"<project>\\\\demo\\\\buggy_api.py\\\", line 75, in run_scenario\\n    return {\\\"user_id\\\": payload[\\\"user_id\\\"]}\\n                       ~~~~~~~^^^^^^^^^^^\\nKeyError: 'user_id'\\n\"}"
+            }
+          ],
+          "observation": "A mapping lookup requested a key that was absent.",
+          "hypothesis": "An input payload or configuration may be missing a required field.",
+          "checks": [
+            "Inspect the mapping and requested key at the cited frame.",
+            "Validate required fields at the input boundary; use a default only if absence is valid."
+          ],
+          "matches": [
+            {
+              "id": "demo-key",
+              "title": "Missing user_id in an incoming payload",
+              "resolution": "Synthetic example: validate user_id at the API boundary and return a descriptive validation error instead of indexing an unchecked dictionary.",
+              "similarity": 0.325,
+              "source": "demo"
+            }
+          ],
+          "ai": null,
+          "resolution": null
+        }
+      ]
+    },
+    {
+      "case": "healthy-json",
+      "expected": [],
+      "observed": [],
+      "extraction_pass": true,
+      "references_valid": 0,
+      "references_total": 0,
+      "ground_truth": null,
+      "corrected_response": null,
+      "incidents": []
+    },
+    {
+      "case": "healthy-text",
+      "expected": [],
+      "observed": [],
+      "extraction_pass": true,
+      "references_valid": 0,
+      "references_total": 0,
+      "ground_truth": null,
+      "corrected_response": null,
+      "incidents": []
+    }
+  ],
+  "redaction_cases": [
+    {
+      "case": 1,
+      "masked": true
+    },
+    {
+      "case": 2,
+      "masked": true
+    },
+    {
+      "case": 3,
+      "masked": true
+    },
+    {
+      "case": 4,
+      "masked": true
+    },
+    {
+      "case": 5,
+      "masked": true
+    },
+    {
+      "case": 6,
+      "masked": true
+    },
+    {
+      "case": 7,
+      "masked": true
+    },
+    {
+      "case": 8,
+      "masked": true
+    },
+    {
+      "case": 9,
+      "masked": true
+    },
+    {
+      "case": 10,
+      "masked": true
+    },
+    {
+      "case": 11,
+      "masked": true
+    },
+    {
+      "case": 12,
+      "masked": true
+    }
+  ]
+}
