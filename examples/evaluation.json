@@ -1,0 +1,52 @@
+[
+  {
+    "text": "KeyError: 'user_id'",
+    "kind": "KeyError",
+    "retrieval": "demo-key"
+  },
+  {
+    "text": "ModuleNotFoundError: No module named 'numpy'",
+    "kind": "ModuleNotFoundError",
+    "retrieval": "demo-module"
+  },
+  {
+    "text": "TimeoutError: upstream request timed out",
+    "kind": "TimeoutError",
+    "retrieval": "demo-timeout"
+  },
+  {
+    "text": "sqlite3.OperationalError: database is locked",
+    "kind": "OperationalError",
+    "retrieval": "demo-db"
+  },
+  {
+    "text": "ValueError: invalid literal for int() with base 10: 'many'",
+    "kind": "ValueError",
+    "retrieval": "demo-value"
+  },
+  {
+    "text": "AttributeError: 'NoneType' object has no attribute 'profile'",
+    "kind": "AttributeError",
+    "retrieval": "demo-none"
+  },
+  {
+    "text": "FileNotFoundError: missing configuration file",
+    "kind": "FileNotFoundError"
+  },
+  {
+    "text": "ZeroDivisionError: division by zero",
+    "kind": "ZeroDivisionError"
+  },
+  { "text": "IndexError: list index out of range", "kind": "IndexError" },
+  {
+    "text": "json.decoder.JSONDecodeError: Expecting property name",
+    "kind": "JSONDecodeError"
+  },
+  {
+    "text": "ConnectionRefusedError: connection refused",
+    "kind": "ConnectionRefusedError"
+  },
+  { "text": "WARNING worker queue is growing", "kind": "LogWarning" },
+  { "text": "INFO completed 20 jobs", "kind": null },
+  { "text": "A normal line mentions an error in documentation.", "kind": null }
+]

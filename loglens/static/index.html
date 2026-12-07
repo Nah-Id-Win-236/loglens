@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#111b20" />
+    <meta
+      name="description"
+      content="Turn noisy Python logs into evidence-backed debugging leads."
+    />
+    <title>LogLens — Find the signal.</title>
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/style.css" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="LogLens home"
+        ><span class="logo">⌕</span> LogLens<span class="version"
+          >/ 0.1</span
+        ></a
+      >
+      <nav aria-label="Workspace">
+        <button id="workspace-tab" class="nav-button active">Workspace</button
+        ><button id="library-tab" class="nav-button">
+          Incident library <span id="library-count"></span></button
+        ><button id="history-tab" class="nav-button">History</button>
+      </nav>
+      <span class="local-status"
+        ><span class="status-dot"></span> Local workspace</span
+      >
+    </header>
+    <main>
+      <section id="workspace-panel">
+        <div class="hero">
+          <div>
+            <div class="eyebrow">LESS NOISE. BETTER LEADS.</div>
+            <h1>Find the signal<br />in your stack trace<span>.</span></h1>
+            <p>
+              Group repeated errors. Follow the evidence.<br />Keep the fixes
+              that worked.
+            </p>
+          </div>
+          <div class="hero-note">
+            <span class="tiny-label">THE WORKFLOW</span>
+            <div><b>01</b> Add a log</div>
+            <div><b>02</b> Investigate the evidence</div>
+            <div><b>03</b> Save a verified fix</div>
+          </div>
+        </div>
+        <div class="workspace-grid">
+          <section class="input-card" aria-labelledby="input-title">
+            <div class="card-heading">
+              <h2 id="input-title">Your log</h2>
+              <span id="filename">pasted.log</span>
+            </div>
+            <div class="samples">
+              <span>TRY A SAMPLE</span>
+              <div id="sample-buttons"></div>
+            </div>
+            <label for="log-input" class="sr-only"
+              >Paste a Python traceback or application log</label
+            >
+            <textarea
+              id="log-input"
+              spellcheck="false"
+              placeholder="Paste a Python traceback or application log here…&#10;&#10;Traceback (most recent call last):&#10;  File &quot;app.py&quot;, line 42, in create_order&#10;    user_id = payload['user_id']&#10;KeyError: 'user_id'"
+            ></textarea>
+            <div class="editor-footer">
+              <label class="upload-button" for="file-input"
+                >↥ Upload .log / .txt</label
+              ><input
+                id="file-input"
+                type="file"
+                accept=".log,.txt,.json,.jsonl,text/plain"
+                class="sr-only"
+              /><span id="char-count">0 / 200,000 characters</span>
+            </div>
+            <div class="analysis-options">
+              <label class="check-label"
+                ><input id="use-ai" type="checkbox" /> Add local AI
+                hypotheses</label
+              ><span id="ai-state">Checking local setup…</span>
+            </div>
+            <button id="analyze-button" class="primary-button">
+              Analyse log <span>↗</span>
+            </button>
+            <p class="privacy-note">
+              Common secrets are redacted before saving. Review sensitive logs
+              before use. No cloud AI calls.
+            </p>
+          </section>
+          <section class="results-area" aria-labelledby="results-title">
+            <div class="results-heading">
+              <h2 id="results-title">Investigation</h2>
+              <button id="export-button" class="text-button" hidden>
+                Export report ↓
+              </button>
+            </div>
+            <div id="results-empty" class="empty-state">
+              <div class="signal-art" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span
+                ><span></span><span></span><span></span><span></span>
+              </div>
+              <h3>A clear place to start.</h3>
+              <p>
+                Add a log or choose a sample to see grouped errors, source
+                lines, and practical checks.
+              </p>
+              <div class="capability-tags">
+                <span>Line-level evidence</span><span>Similar incidents</span
+                ><span>Verified fixes</span>
+              </div>
+            </div>
+            <div id="results-content" hidden>
+              <div id="summary" class="summary-grid"></div>
+              <div id="analysis-status" class="analysis-status"></div>
+              <div id="incidents"></div>
+              <details class="sanitized-view">
+                <summary>Review saved, redacted log</summary>
+                <pre id="sanitized-log"></pre>
+              </details>
+            </div>
+          </section>
+        </div>
+      </section>
+      <section id="library-panel" hidden>
+        <div class="page-title">
+          <div class="eyebrow">A MEMORY FOR YOUR FIXES</div>
+          <h1>Incident library<span>.</span></h1>
+          <p>
+            Search resolved incidents. Demo cases are synthetic and clearly
+            labelled.
+          </p>
+        </div>
+        <label for="case-search" class="sr-only">Search incident library</label
+        ><input
+          id="case-search"
+          class="search-input"
+          placeholder="Search errors, symptoms, or fixes…"
+        />
+        <div id="case-list" class="case-grid"></div>
+      </section>
+      <section id="history-panel" hidden>
+        <div class="page-title">
+          <div class="eyebrow">PICK UP THE THREAD</div>
+          <h1>Recent investigations<span>.</span></h1>
+          <p>Saved locally on this computer, with common secrets redacted.</p>
+        </div>
+        <div id="history-list"></div>
+      </section>
+      <div id="notice" role="status" aria-live="polite" hidden></div>
+    </main>
+    <footer>
+      <span
+        >LogLens <span class="footer-slash">/</span> Evidence before
+        assumptions.</span
+      ><span>Pattern analysis · TF-IDF retrieval · Optional local AI</span
+      ><a href="/docs" target="_blank" rel="noreferrer">API documentation ↗</a>
+    </footer>
+  </body>
+</html>

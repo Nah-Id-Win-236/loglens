@@ -1,0 +1,23 @@
+[
+  {
+    "id": "checkout",
+    "name": "Checkout API",
+    "filename": "checkout-demo.log",
+    "description": "Repeated failures, a slow dependency, and a demo token to redact.",
+    "text": "2026-11-20 09:41:00 INFO checkout worker started\n2026-11-20 09:41:01 INFO authorization: Bearer demo-secret-token-for-redaction\n2026-11-20 09:41:02 ERROR checkout failed request=481\nTraceback (most recent call last):\n  File \"checkout.py\", line 42, in create_order\n    user_id = payload['user_id']\nKeyError: 'user_id'\n2026-11-20 09:41:04 ERROR checkout failed request=482\nTraceback (most recent call last):\n  File \"checkout.py\", line 42, in create_order\n    user_id = payload['user_id']\nKeyError: 'user_id'\n2026-11-20 09:41:08 WARNING upstream inventory response is slow\nTraceback (most recent call last):\n  File \"inventory.py\", line 18, in fetch_stock\n    response = client.get('/stock', timeout=5)\nTimeoutError: inventory request timed out after 5 seconds\n2026-11-20 09:41:09 INFO worker recovered\n"
+  },
+  {
+    "id": "worker",
+    "name": "Data worker",
+    "filename": "worker-demo.log",
+    "description": "A malformed quantity and a locked database transaction.",
+    "text": "2026-11-20 10:12:00 INFO import started\nTraceback (most recent call last):\n  File \"ingest.py\", line 28, in parse_quantity\n    quantity = int(row['quantity'])\nValueError: invalid literal for int() with base 10: 'unknown'\nTraceback (most recent call last):\n  File \"storage.py\", line 63, in persist_batch\n    connection.execute('INSERT INTO events VALUES (?)', values)\nsqlite3.OperationalError: database is locked\n2026-11-20 10:12:11 INFO import stopped\n"
+  },
+  {
+    "id": "setup",
+    "name": "Environment setup",
+    "filename": "setup-demo.log",
+    "description": "A missing dependency and an unexpected None value.",
+    "text": "Traceback (most recent call last):\n  File \"app.py\", line 3, in <module>\n    import requests\nModuleNotFoundError: No module named 'requests'\nTraceback (most recent call last):\n  File \"profile.py\", line 21, in display_name\n    return user.name\nAttributeError: 'NoneType' object has no attribute 'name'\n"
+  }
+]

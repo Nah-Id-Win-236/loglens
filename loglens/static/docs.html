@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LogLens — API reference</title>
+    <link rel="stylesheet" href="/static/style.css" />
+    <link rel="icon" href="/static/favicon.svg" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/">⌕ LogLens <span class="version">/ API</span></a
+      ><a href="/">Back to workspace ↗</a>
+    </header>
+    <main>
+      <div class="page-title">
+        <div class="eyebrow">BUILD ON THE EVIDENCE</div>
+        <h1>API reference<span>.</span></h1>
+        <p>
+          A local JSON API. All requests use the same host and port as the
+          app.<br /><a href="/openapi.json"
+            >Download the generated OpenAPI schema ↗</a
+          >
+        </p>
+      </div>
+      <div class="case-grid">
+        <article class="library-card">
+          <span class="badge verified">POST /api/analyses</span>
+          <h3>Analyse a log</h3>
+          <p>
+            Send a JSON object with text (required), filename (optional) and
+            use_ai (optional, defaults to false).
+          </p>
+          <pre>
+{"text":"KeyError: 'user_id'",
+ "filename":"example.log",
+ "use_ai":false}</pre>
+          <p>
+            Returns 201 with an analysis ID, redacted text, grouped incidents,
+            evidence lines, similar cases, and analysis mode. Invalid input
+            returns 422; oversized requests return 413.
+          </p>
+        </article>
+        <article class="library-card">
+          <span class="badge verified"
+            >POST /api/analyses/{id}/incidents/{incident_id}/resolution</span
+          >
+          <h3>Record a verified fix</h3>
+          <pre>
+{"resolution":"Validated user_id before processing."}</pre>
+          <p>
+            Use the analysis and incident IDs from the analysis response. The
+            fix must contain 10–2,000 characters. Returns the updated
+            investigation. Missing resources return 404.
+          </p>
+        </article>
+        <article class="library-card">
+          <span class="badge demo">GET /api/analyses</span>
+          <h3>Investigation history</h3>
+          <p>
+            Returns the 30 most recent summaries. Retrieve a complete saved
+            analysis with GET /api/analyses/{id}.
+          </p>
+          <p><a href="/api/analyses">View local history JSON ↗</a></p>
+        </article>
+        <article class="library-card">
+          <span class="badge demo">GET /api/cases?q=...</span>
+          <h3>Search resolved incidents</h3>
+          <p>
+            Omit q to list the library. Supply q to rank matches by TF-IDF
+            cosine similarity. Search scores are relevance signals, not
+            probabilities.
+          </p>
+          <p><a href="/api/cases">View the incident library JSON ↗</a></p>
+        </article>
+        <article class="library-card">
+          <span class="badge demo">GET /api/health</span>
+          <h3>Check configuration</h3>
+          <p>
+            Returns backend status, version, analysis mode and whether a local
+            Ollama model is configured.
+          </p>
+          <p><a href="/api/health">View health JSON ↗</a></p>
+        </article>
+        <article class="library-card">
+          <span class="badge demo">GET /api/samples</span>
+          <h3>Load synthetic examples</h3>
+          <p>
+            Returns sample IDs, filenames, descriptions and log text. These
+            examples contain no real incidents or credentials.
+          </p>
+          <p><a href="/api/samples">View samples JSON ↗</a></p>
+        </article>
+      </div>
+    </main>
+    <footer>
+      Local single-user API · JSON request bodies · No cloud model calls
+    </footer>
+  </body>
+</html>

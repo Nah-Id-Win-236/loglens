@@ -1,0 +1,38 @@
+[
+  {
+    "id": "demo-key",
+    "title": "Missing user_id in an incoming payload",
+    "signature": "KeyError user_id request payload mapping",
+    "resolution": "Synthetic example: validate user_id at the API boundary and return a descriptive validation error instead of indexing an unchecked dictionary."
+  },
+  {
+    "id": "demo-module",
+    "title": "Dependency missing from the active environment",
+    "signature": "ModuleNotFoundError No module named requests pandas fastapi import",
+    "resolution": "Synthetic example: install the project's declared dependencies into its virtual environment and start the application with that environment's interpreter."
+  },
+  {
+    "id": "demo-timeout",
+    "title": "Slow downstream request exceeded its timeout",
+    "signature": "TimeoutError request timed out upstream connection dependency",
+    "resolution": "Synthetic example: check downstream latency and resource saturation, then use bounded timeouts and retries appropriate to the operation's idempotency."
+  },
+  {
+    "id": "demo-db",
+    "title": "SQLite transaction kept a database locked",
+    "signature": "OperationalError database is locked sqlite transaction",
+    "resolution": "Synthetic example: shorten the write transaction and ensure connections close after use. Review concurrent writers before changing the busy timeout."
+  },
+  {
+    "id": "demo-value",
+    "title": "Malformed numeric field reached a parser",
+    "signature": "ValueError invalid literal for int invalid input parse numeric",
+    "resolution": "Synthetic example: validate the numeric field before conversion and handle invalid input with an explicit validation response."
+  },
+  {
+    "id": "demo-none",
+    "title": "Missing lookup result was used as an object",
+    "signature": "AttributeError NoneType object has no attribute",
+    "resolution": "Synthetic example: handle the not-found return value at the lookup boundary and test the empty-result path."
+  }
+]
