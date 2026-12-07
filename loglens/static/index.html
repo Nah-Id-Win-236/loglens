@@ -17,7 +17,7 @@
     <header class="topbar">
       <a class="brand" href="/" aria-label="LogLens home"
         ><span class="logo">⌕</span> LogLens<span class="version"
-          >/ 0.1</span
+          >/ 0.2</span
         ></a
       >
       <nav aria-label="Workspace">
@@ -80,7 +80,10 @@
               <label class="check-label"
                 ><input id="use-ai" type="checkbox" /> Add local AI
                 hypotheses</label
-              ><span id="ai-state">Checking local setup…</span>
+              ><span id="ai-state">Checking local setup…</span
+              ><button id="refresh-ai" class="text-button" type="button">
+                Refresh AI status ↻
+              </button>
             </div>
             <button id="analyze-button" class="primary-button">
               Analyse log <span>↗</span>
@@ -93,7 +96,10 @@
           <section class="results-area" aria-labelledby="results-title">
             <div class="results-heading">
               <h2 id="results-title">Investigation</h2>
-              <button id="export-button" class="text-button" hidden>
+              <select id="export-format" aria-label="Report format" hidden>
+                <option value="text">Text report</option>
+                <option value="json">JSON report</option></select
+              ><button id="export-button" class="text-button" hidden>
                 Export report ↓
               </button>
             </div>

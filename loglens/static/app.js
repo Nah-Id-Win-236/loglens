@@ -193,6 +193,7 @@ function render(analysis) {
   $("#results-empty").hidden = true;
   $("#results-content").hidden = false;
   $("#export-button").hidden = false;
+  $("#export-format").hidden = false;
   const stats = [
     [analysis.incidents.length, "Signal groups"],
     [
@@ -333,7 +334,15 @@ $("#file-input").addEventListener("change", async (event) => {
     event.target.value = "";
     return;
   }
-  const text = await file.text();
+  const bytes = await file.arrayBuffer();
+  const prefix = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
+  const encoding =
+    prefix[0] === 255 && prefix[1] === 254
+      ? "utf-16le"
+      : prefix[0] === 254 && prefix[1] === 255
+        ? "utf-16be"
+        : "utf-8";
+  const text = new TextDecoder(encoding).decode(bytes);
   if (text.length > 200_000 || text.includes("\0")) {
     notify("Use a plain text log of at most 200,000 characters.");
     event.target.value = "";
@@ -391,49 +400,31 @@ $("#analyze-button").addEventListener("click", async () => {
 
 $("#export-button").addEventListener("click", () => {
   if (!current) return;
-  const report = [
-    `LOGLENS INVESTIGATION`,
-    `File: ${current.filename}`,
-    `Created: ${current.created_at}`,
-    `Mode: ${current.ai_status}`,
-    `Redaction matches: ${current.redactions}`,
-    "",
-    "Hypotheses are unverified. Similarity scores are not probabilities. Demo cases are synthetic.",
-    "",
-  ];
-  for (const i of current.incidents) {
-    report.push(
-      `${i.kind} (${i.occurrences} occurrences)`,
-      i.message,
-      "",
-      "EVIDENCE",
-      ...i.evidence.map((e) => `L${e.line}: ${e.text}`),
-      "",
-      "OBSERVATION",
-      i.observation,
-      "POSSIBLE CAUSE",
-      i.hypothesis,
-      "CHECK NEXT",
-      ...i.checks.map((c) => `- ${c}`),
-    );
-    if (i.ai)
-      report.push(
-        "LOCAL AI HYPOTHESIS",
-        i.ai.hypothesis,
-        `Evidence: ${i.ai.evidence_lines.join(", ")}`,
-        ...i.ai.checks.map((c) => `- ${c}`),
-      );
-    if (i.resolution) report.push("USER-RECORDED RESOLUTION", i.resolution);
-    report.push("", "---", "");
-  }
-  const url = URL.createObjectURL(
-    new Blob([report.join("\n")], { type: "text/plain;charset=utf-8" }),
-  );
+  const format = $("#export-format").value;
   const link = el("a");
-  link.href = url;
-  link.download = `loglens-${current.id.slice(0, 8)}.txt`;
+  link.href = `/api/analyses/${current.id}/export?format=${encodeURIComponent(format)}`;
+  link.download = `loglens-${current.id.slice(0, 8)}.${format === "json" ? "json" : "txt"}`;
   link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+function showAIStatus(health) {
+  $("#ai-state").textContent = health.ai
+    ? `${health.ai.detail} (${health.ai.model})`
+    : "Local AI status unavailable.";
+  $("#use-ai").disabled = !health.ai_configured;
+  if (!health.ai_configured) $("#use-ai").checked = false;
+}
+
+$("#refresh-ai").addEventListener("click", async () => {
+  const button = $("#refresh-ai");
+  button.disabled = true;
+  try {
+    showAIStatus(await api("/api/health"));
+  } catch (error) {
+    notify(error.message);
+  } finally {
+    button.disabled = false;
+  }
 });
 
 async function init() {
@@ -452,10 +443,7 @@ async function init() {
       });
       $("#sample-buttons").append(button);
     }
-    $("#ai-state").textContent = health.ai_configured
-      ? "Configured model runs through local Ollama."
-      : "Optional: configure Ollama to enable. Standard analysis works now.";
-    $("#use-ai").disabled = !health.ai_configured;
+    showAIStatus(health);
     await updateLibraryCount();
   } catch (error) {
     $("#ai-state").textContent = "Unable to reach the backend.";

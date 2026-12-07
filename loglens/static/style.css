@@ -812,3 +812,28 @@ footer a {
     margin-right: 14px;
   }
 }
+
+#export-format {
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: white;
+  color: var(--ink);
+  font-size: 10px;
+  padding: 5px;
+  margin-left: auto;
+  margin-right: 10px;
+}
+#refresh-ai {
+  margin-left: 23px;
+  font-size: 10px;
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--paper);
+}
+.library-card pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

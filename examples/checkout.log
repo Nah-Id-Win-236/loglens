@@ -1,0 +1,18 @@
+2026-11-20 09:41:00 INFO checkout worker started
+2026-11-20 09:41:01 INFO authorization: Bearer demo-secret-token-for-redaction
+2026-11-20 09:41:02 ERROR checkout failed request=481
+Traceback (most recent call last):
+  File "checkout.py", line 42, in create_order
+    user_id = payload['user_id']
+KeyError: 'user_id'
+2026-11-20 09:41:04 ERROR checkout failed request=482
+Traceback (most recent call last):
+  File "checkout.py", line 42, in create_order
+    user_id = payload['user_id']
+KeyError: 'user_id'
+2026-11-20 09:41:08 WARNING upstream inventory response is slow
+Traceback (most recent call last):
+  File "inventory.py", line 18, in fetch_stock
+    response = client.get('/stock', timeout=5)
+TimeoutError: inventory request timed out after 5 seconds
+2026-11-20 09:41:09 INFO worker recovered

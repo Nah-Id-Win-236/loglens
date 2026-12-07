@@ -8,13 +8,15 @@ LogLens combines a deterministic analysis baseline, TF-IDF incident retrieval, a
 
 ## What you can do
 
-- Paste a log, upload a text file, or try three synthetic application samples.
+- Paste a log, upload a text file, or try four synthetic application samples.
 - Extract Python exceptions and explicit error/warning messages; group repeated signatures at the same failing frame.
 - Follow evidence back to the original line numbers in the saved, redacted log.
 - Search similar resolved incidents using word/bigram TF-IDF and cosine similarity.
 - Save or update a verified resolution in SQLite; it becomes searchable immediately.
 - Reopen investigations from history and export a plain-text report.
 - Optionally add structured, evidence-cited hypotheses from a locally running Ollama model.
+- Parse common structured JSONL records while preserving physical source line references.
+- Analyse logs from a command line and export text or JSON reports.
 - Inspect the API at `/docs` and reproduce the benchmark and tests.
 
 ## Cost
@@ -47,7 +49,7 @@ Open **http://127.0.0.1:8000**. Select **Checkout API**, click **Analyse log**, 
 
 ### Optional: local AI
 
-Install [Ollama](https://ollama.com/) separately and download a model suitable for your computer. LogLens does not download models automatically. Use the exact model name shown by `ollama list`:
+Install [Ollama](https://ollama.com/) and download the free local coding model with `ollama pull qwen2.5-coder:1.5b` (about 986 MB). LogLens detects that installed model automatically. It does not download models or call a cloud service on your behalf. To use another installed local model, set its exact name:
 
 ```powershell
 $env:LOGLENS_OLLAMA_MODEL = "YOUR_INSTALLED_MODEL_NAME"
@@ -56,9 +58,25 @@ $env:LOGLENS_OLLAMA_MODEL = "YOUR_INSTALLED_MODEL_NAME"
 
 On macOS/Linux, prefix the launch command with `LOGLENS_OLLAMA_MODEL=YOUR_INSTALLED_MODEL_NAME` instead.
 
-Enable **Add local AI hypotheses** in the app. Only redacted incident messages and evidence are sent to `127.0.0.1:11434/api/chat`. Model responses must satisfy a JSON schema and cite only supplied evidence line numbers. Failed requests, invalid output, and invented line references fall back to the normal analysis. At most five incident groups are sent per run, with a 35-second timeout per request. The integration follows the [Ollama structured-output API](https://docs.ollama.com/api).
+Click **Refresh AI status** after starting Ollama, then enable **Add local AI hypotheses** in the app. Cloud-named models are rejected. Run `python -m loglens doctor` to check the connection. Only redacted incident messages, evidence, and up to two retrieved cases are sent to `127.0.0.1:11434/api/chat`. Model responses must satisfy a JSON schema and cite only supplied evidence line numbers. Failed requests, invalid output, and invented line references fall back to the normal analysis. At most five incident groups are sent per run, with a 60-second timeout per request. The integration follows the [Ollama structured-output API](https://docs.ollama.com/api).
 
 The model can still produce an incorrect explanation even when its citations are valid. Hypotheses remain unverified until a developer investigates them. No commands or proposed fixes are executed.
+
+## Command-line workflow
+
+After installation, use `loglens` or `python -m loglens`:
+
+```powershell
+python -m loglens analyze examples/checkout.log
+python -m loglens analyze examples/structured-demo.jsonl --format json --output report.json
+python -m loglens analyze examples/checkout.log --ai
+python -m loglens doctor
+python -m loglens serve --port 8000
+```
+
+Use `-` as the filename to read standard input. UTF-8 and BOM-marked UTF-16 logs are supported. The CLI uses the same redaction, grouping, retrieval and SQLite history as the browser app. Use `--db PATH` to keep a separate investigation library.
+
+On Windows, `./Start-LogLens.ps1` creates a project-local virtual environment if needed, installs the app, and starts it on loopback. It does not install or download an AI model.
 
 ## Generate your own reproducible failures
 
@@ -78,9 +96,17 @@ The generator deliberately triggers five Python failures in memory: a missing fi
 
 The test suite covers grouping, separate failing frames, evidence references, redaction before storage, resolution updates and retrieval, input limits, history, origin/host boundaries, and mocked local-model success and failure paths.
 
-The evaluation uses **14 curated synthetic examples**, including two negative examples, and six demo-library retrieval queries. It reports exception-extraction matches, retrieval top-1 hits, and evidence-reference validity. This is a smoke benchmark, **not an estimate of real-world root-cause accuracy**. It does not evaluate a live LLM. See [evaluation methodology](docs/evaluation.md) for limitations and how to extend it.
+The evaluation uses **18 curated synthetic examples**, including three negative examples, and seven demo-library retrieval queries. It reports exception-extraction matches, retrieval top-1 hits, and evidence-reference validity. This is a smoke benchmark, **not an estimate of real-world root-cause accuracy**. It does not evaluate a live LLM. See [evaluation methodology](docs/evaluation.md) for limitations and how to extend it.
 
 All checks run locally at no service cost. An inactive GitHub Actions example is included in `docs/ci-template.yml` for future use; no automatic or manual cloud workflow is enabled in this repository.
+
+### Optional live-AI check
+
+```powershell
+python scripts/evaluate_local_ai.py
+```
+
+This opt-in check uses an already installed local model on three synthetic tracebacks. It checks response schema and evidence references, and prints responses for human inspection. It is not a general diagnosis-accuracy benchmark and incurs no API charge.
 
 ## Architecture
 
@@ -99,14 +125,14 @@ flowchart LR
     I --> E
 ```
 
-| Component | Responsibility |
-| --- | --- |
-| `loglens/parser.py` | Extract exception/level signatures, failing frames and source evidence; group repeats |
-| `loglens/redaction.py` | Remove common credentials, email addresses and home-directory names |
-| `loglens/store.py` | Store redacted investigations and fixes; rank matching cases |
-| `loglens/ai.py` | Request and validate optional local-model hypotheses |
-| `loglens/app.py` | FastAPI endpoints, input boundaries and static app |
-| `loglens/static/` | Responsive UI in HTML, CSS and plain JavaScript |
+| Component              | Responsibility                                                                        |
+| ---------------------- | ------------------------------------------------------------------------------------- |
+| `loglens/parser.py`    | Extract exception/level signatures, failing frames and source evidence; group repeats |
+| `loglens/redaction.py` | Remove common credentials, email addresses and home-directory names                   |
+| `loglens/store.py`     | Store redacted investigations and fixes; rank matching cases                          |
+| `loglens/ai.py`        | Request and validate optional local-model hypotheses                                  |
+| `loglens/app.py`       | FastAPI endpoints, input boundaries and static app                                    |
+| `loglens/static/`      | Responsive UI in HTML, CSS and plain JavaScript                                       |
 
 Read [the project walkthrough](docs/walkthrough.md) for the design decisions and a suggested learning path through the code.
 
@@ -118,20 +144,21 @@ curl http://127.0.0.1:8000/api/analyses \
   -d '{"text":"KeyError: missing_user_id", "filename":"example.log", "use_ai":false}'
 ```
 
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| `GET` | `/api/health` | Backend status and local-AI configuration |
-| `GET` | `/api/samples` | Synthetic sample logs |
-| `POST` | `/api/analyses` | Analyse a log |
-| `GET` | `/api/analyses` | Recent investigation summaries |
-| `GET` | `/api/analyses/{id}` | Reopen an investigation |
-| `POST` | `/api/analyses/{id}/incidents/{incident_id}/resolution` | Record or update a fix |
-| `GET` | `/api/cases?q=...` | List or search resolved cases |
+| Method | Endpoint                                                | Purpose                                   |
+| ------ | ------------------------------------------------------- | ----------------------------------------- |
+| `GET`  | `/api/health`                                           | Backend status and local-AI configuration |
+| `GET`  | `/api/samples`                                          | Synthetic sample logs                     |
+| `POST` | `/api/analyses`                                         | Analyse a log                             |
+| `GET`  | `/api/analyses`                                         | Recent investigation summaries            |
+| `GET`  | `/api/analyses/{id}`                                    | Reopen an investigation                   |
+| `POST` | `/api/analyses/{id}/incidents/{incident_id}/resolution` | Record or update a fix                    |
+| `GET`  | `/api/analyses/{id}/export?format=json`                 | Download a JSON or text report            |
+| `GET`  | `/api/cases?q=...`                                      | List or search resolved cases             |
 
 ## Scope and limitations
 
 - **Local, single-user application.** Bind to loopback. This release has no authentication, multi-user isolation, quotas or hosted deployment setup.
-- Supports Python exceptions and explicit `ERROR`, `CRITICAL`, `FATAL`, `WARNING` and `WARN` messages. It is not a complete parser for every logging format or language. JSON logs are treated as text, not structurally decoded.
+- Supports Python exceptions and explicit `ERROR`, `CRITICAL`, `FATAL`, `WARNING` and `WARN` messages. It is not a complete parser for every logging format or language. Common JSONL fields (`level`, `levelname`, `severity`, `message`, `msg`, `exc_info`, `exception`, `traceback`) are decoded. Other structured formats may need an adapter.
 - Grouping normalises numeric message values. Distinct failures at the same frame with otherwise similar messages may merge. Distinct failing frames remain separate.
 - TF-IDF similarity is lexical relevance, not a probability that the prior fix applies. Cases with little shared vocabulary may be missed.
 - Redaction is best-effort pattern matching, not comprehensive secret or personal-data detection. Inspect logs before using them. Input is redacted before persistence and optional model requests; no cloud-model fallback exists.
@@ -141,9 +168,9 @@ curl http://127.0.0.1:8000/api/analyses \
 ## Next useful improvements
 
 1. Test against consented, anonymised logs from real development projects.
-2. Add structured JSON-log parsing and timestamp/request-ID correlation.
+2. Add timestamp/request-ID correlation across multiple services.
 3. Compare TF-IDF retrieval with a small local sentence-embedding model on a held-out incident set.
-4. Evaluate live-model hypotheses with human-labelled evidence and correctness criteria.
+4. Extend the live-model smoke check with human-labelled evidence and correctness criteria.
 5. Add browser end-to-end tests for upload, resolution saving, search and history.
 
 Built with AI assistance from Codex. The walkthrough and benchmark make the implementation and its limitations inspectable. MIT licensed.

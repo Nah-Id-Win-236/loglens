@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "loglens-dev"
-version = "0.1.0"
+version = "0.2.0"
 description = "Evidence-first Python log triage with incident retrieval and optional local AI."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -18,6 +18,9 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10", "ruff>=0.9,<1"]
+
+[project.scripts]
+loglens = "loglens.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["loglens*"]

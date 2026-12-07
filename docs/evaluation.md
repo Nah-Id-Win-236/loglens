@@ -2,11 +2,11 @@
 
 ## What is measured
 
-`scripts/evaluate.py` uses 14 hand-curated synthetic examples in `examples/evaluation.json`:
+`scripts/evaluate.py` uses 18 hand-curated synthetic examples in `examples/evaluation.json`:
 
-- 12 positive examples covering supported exception and log-level shapes.
-- Two negative examples that should produce no incident.
-- Six queries with expected top-ranked cases from the synthetic demo library.
+- 15 positive examples covering supported exception and log-level shapes.
+- Three negative examples that should produce no incident.
+- Seven queries with expected top-ranked cases from the synthetic demo library.
 - A check that every emitted evidence reference points to the original source text.
 
 The benchmark creates an isolated temporary database. It does not depend on a developer's saved history, network access or an AI model. Extraction succeeds when the example produces exactly the expected incident kind, or no incidents for a negative example. Retrieval succeeds when the expected case ranks first.
@@ -15,7 +15,7 @@ The unit/API tests separately exercise multi-line traces, duplicate grouping, fr
 
 ## What is not established
 
-These fixtures are small, human-selected and close to the supported patterns. They are regression checks, not a statistically representative sample. The six retrieval targets are known demo incidents. The benchmark is not held out from development and cannot justify a broad accuracy claim.
+These fixtures are small, human-selected and close to the supported patterns. They are regression checks, not a statistically representative sample. The seven retrieval targets are known demo incidents. The benchmark is not held out from development and cannot justify a broad accuracy claim.
 
 Valid line references establish referential integrity, not factual support for a hypothesis. No benchmark metric here measures causal diagnosis, time saved, correctness of a suggested fix, or live-LLM quality. Mocked model tests check the adapter contract, not a model's reasoning.
 

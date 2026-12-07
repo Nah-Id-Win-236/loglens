@@ -19,5 +19,12 @@
     "filename": "setup-demo.log",
     "description": "A missing dependency and an unexpected None value.",
     "text": "Traceback (most recent call last):\n  File \"app.py\", line 3, in <module>\n    import requests\nModuleNotFoundError: No module named 'requests'\nTraceback (most recent call last):\n  File \"profile.py\", line 21, in display_name\n    return user.name\nAttributeError: 'NoneType' object has no attribute 'name'\n"
+  },
+  {
+    "id": "json-worker",
+    "name": "JSON worker",
+    "filename": "worker-demo.jsonl",
+    "description": "Structured JSON records with an exception and a synthetic secret to redact.",
+    "text": "{\"level\": \"INFO\", \"message\": \"worker started\"}\n{\"level\": \"ERROR\", \"message\": \"checkout failed\", \"api_key\": \"synthetic-demo-token\", \"exception\": {\"type\": \"KeyError\", \"message\": \"user_id\"}}\n"
   }
 ]

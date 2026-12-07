@@ -46,8 +46,7 @@
             >POST /api/analyses/{id}/incidents/{incident_id}/resolution</span
           >
           <h3>Record a verified fix</h3>
-          <pre>
-{"resolution":"Validated user_id before processing."}</pre>
+          <pre>{"resolution":"Validated user_id before processing."}</pre>
           <p>
             Use the analysis and incident IDs from the analysis response. The
             fix must contain 10–2,000 characters. Returns the updated
@@ -72,6 +71,16 @@
             probabilities.
           </p>
           <p><a href="/api/cases">View the incident library JSON ↗</a></p>
+        </article>
+        <article class="library-card">
+          <span class="badge demo">GET /api/analyses/{id}/export</span>
+          <h3>Download an investigation</h3>
+          <p>Use format=text for a readable report or format=json for the complete saved, redacted analysis. Responses download as attachments. Invalid formats return 422.</p>
+        </article>
+        <article class="library-card">
+          <span class="badge demo">JSONL INPUT</span>
+          <h3>Structured application logs</h3>
+          <p>Common level, message and exception fields are decoded. Evidence refers to the physical line in the original redacted JSONL record. The CLI also accepts UTF-8 and BOM-marked UTF-16 files.</p>
         </article>
         <article class="library-card">
           <span class="badge demo">GET /api/health</span>

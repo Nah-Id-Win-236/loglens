@@ -37,7 +37,10 @@
     "text": "ZeroDivisionError: division by zero",
     "kind": "ZeroDivisionError"
   },
-  { "text": "IndexError: list index out of range", "kind": "IndexError" },
+  {
+    "text": "IndexError: list index out of range",
+    "kind": "IndexError"
+  },
   {
     "text": "json.decoder.JSONDecodeError: Expecting property name",
     "kind": "JSONDecodeError"
@@ -46,7 +49,33 @@
     "text": "ConnectionRefusedError: connection refused",
     "kind": "ConnectionRefusedError"
   },
-  { "text": "WARNING worker queue is growing", "kind": "LogWarning" },
-  { "text": "INFO completed 20 jobs", "kind": null },
-  { "text": "A normal line mentions an error in documentation.", "kind": null }
+  {
+    "text": "WARNING worker queue is growing",
+    "kind": "LogWarning"
+  },
+  {
+    "text": "INFO completed 20 jobs",
+    "kind": null
+  },
+  {
+    "text": "A normal line mentions an error in documentation.",
+    "kind": null
+  },
+  {
+    "text": "{\"level\": \"ERROR\", \"message\": \"KeyError: user_id\"}",
+    "kind": "KeyError",
+    "retrieval": "demo-key"
+  },
+  {
+    "text": "{\"levelname\": \"ERROR\", \"exception\": {\"type\": \"ValueError\", \"message\": \"invalid literal for int quantity\"}}",
+    "kind": "ValueError"
+  },
+  {
+    "text": "{\"severity\": \"WARNING\", \"msg\": \"queue backlog is growing\"}",
+    "kind": "LogWarning"
+  },
+  {
+    "text": "{\"level\": \"INFO\", \"message\": \"Documentation describes ERROR messages\"}",
+    "kind": null
+  }
 ]

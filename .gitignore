@@ -17,3 +17,4 @@ Thumbs.db
 coverage.xml
 .coverage
 htmlcov/
+examples/generated*.log

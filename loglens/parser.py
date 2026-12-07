@@ -1,6 +1,7 @@
 """Deterministic exception extraction and conservative debugging guidance."""
 
 import hashlib
+import json
 import re
 from uuid import uuid4
 
@@ -125,9 +126,51 @@ def normalize(message: str) -> str:
     return re.sub(r"\b\d+(?:\.\d+)?\b", "<n>", message).strip().lower()
 
 
+def _logical_lines(text: str) -> tuple[list[str], list[int]]:
+    """Decode common JSONL records while retaining physical source line numbers."""
+    logical, origins = [], []
+    for index, source in enumerate(text.splitlines()):
+        decoded = None
+        if source.lstrip().startswith("{"):
+            try:
+                decoded = json.loads(source)
+            except (ValueError, TypeError):
+                pass
+        if not isinstance(decoded, dict):
+            logical.append(source)
+            origins.append(index)
+            continue
+        level = str(
+            decoded.get("level", decoded.get("levelname", decoded.get("severity", "")))
+        ).upper()
+        message = decoded.get("message", decoded.get("msg", ""))
+        exception = decoded.get("exc_info", decoded.get("exception", decoded.get("traceback", "")))
+        if isinstance(exception, dict):
+            stack = exception.get("stacktrace", exception.get("stack", ""))
+            kind = exception.get("type", "Exception")
+            detail = exception.get("message", "")
+            exception = f"{stack}\n{kind}: {detail}"
+        # An explicit informational level must not become an error merely because
+        # the message quotes the word ERROR. Exception fields remain meaningful.
+        if level and level not in {"ERROR", "CRITICAL", "FATAL", "WARNING", "WARN"}:
+            message = ""
+        parts = []
+        if isinstance(message, str) and message and not exception:
+            parts.append(f"{level} {message}" if level else message)
+        if isinstance(exception, str) and exception:
+            parts.append(exception)
+        if not parts:
+            continue
+        for line in "\n".join(parts).splitlines():
+            logical.append(line)
+            origins.append(index)
+    return logical, origins
+
+
 def extract_incidents(text: str) -> list[Incident]:
     groups: dict[str, Incident] = {}
-    lines = text.splitlines()
+    source_lines = text.splitlines()
+    lines, origins = _logical_lines(text)
     trace_start: int | None = None
     trace_frame: int | None = None
     for index, line in enumerate(lines):
@@ -166,7 +209,10 @@ def extract_incidents(text: str) -> list[Incident]:
         evidence_indices = [index]
         if match and trace_frame is not None:
             evidence_indices = [trace_frame, index]
-        evidence = [Evidence(line=i + 1, text=lines[i][:1500]) for i in evidence_indices]
+            if trace_frame + 1 < index and lines[trace_frame + 1].strip():
+                evidence_indices.insert(1, trace_frame + 1)
+        source_indices = list(dict.fromkeys(origins[i] for i in evidence_indices))
+        evidence = [Evidence(line=i + 1, text=source_lines[i][:1500]) for i in source_indices]
         if fingerprint in groups:
             groups[fingerprint].occurrences += 1
             if len(groups[fingerprint].evidence) < 8:

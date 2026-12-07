@@ -1,18 +1,18 @@
 import os
-import time
 from pathlib import Path
 from urllib.parse import urlsplit
-from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from .ai import enrich
-from .parser import extract_incidents
+from . import __version__
+from .ai import model_status
 from .redaction import redact
+from .reports import text_report
 from .schemas import Analysis, AnalyzeRequest, ResolutionRequest
-from .store import Store, now
+from .service import analyze_log
+from .store import Store
 
 PACKAGE = Path(__file__).parent
 
@@ -20,7 +20,7 @@ PACKAGE = Path(__file__).parent
 def create_app(db_path: Path | None = None) -> FastAPI:
     app = FastAPI(
         title="LogLens",
-        version="0.1.0",
+        version=__version__,
         description="Evidence-first Python log triage",
         docs_url=None,
         redoc_url=None,
@@ -61,10 +61,12 @@ def create_app(db_path: Path | None = None) -> FastAPI:
 
     @app.get("/api/health")
     def health():
+        status = model_status()
         return {
             "status": "ok",
-            "version": "0.1.0",
-            "ai_configured": bool(os.environ.get("LOGLENS_OLLAMA_MODEL", "").strip()),
+            "version": __version__,
+            "ai_configured": status["available"],
+            "ai": status,
             "mode": "Local pattern analysis + TF-IDF incident retrieval",
         }
 
@@ -76,39 +78,10 @@ def create_app(db_path: Path | None = None) -> FastAPI:
 
     @app.post("/api/analyses", response_model=Analysis, status_code=201)
     def analyze(payload: AnalyzeRequest):
-        started = time.perf_counter()
-        if not payload.text.strip():
-            raise HTTPException(422, "Paste or upload a non-empty log.")
-        if "\x00" in payload.text:
-            raise HTTPException(422, "Binary files are not supported. Upload a text log.")
-        sanitized, count = redact(payload.text)
-        incidents = extract_incidents(sanitized)
-        if len(incidents) > 100:
-            raise HTTPException(
-                422, "More than 100 distinct incidents. Submit a smaller log segment."
-            )
-        for incident in incidents:
-            incident.matches = store.search(f"{incident.kind} {incident.message}")
-        status = (
-            enrich(incidents)
-            if payload.use_ai
-            else "Pattern analysis and incident retrieval. Local AI was not requested."
-        )
-        filename = payload.filename.replace("\\", "/").split("/")[-1]
-        filename, _ = redact(filename)
-        analysis = Analysis(
-            id=uuid4().hex,
-            filename=filename or "pasted.log",
-            created_at=now(),
-            lines=len(sanitized.splitlines()),
-            redactions=count,
-            sanitized_text=sanitized,
-            incidents=incidents,
-            ai_status=status,
-            duration_ms=round((time.perf_counter() - started) * 1000),
-        )
-        store.save(analysis)
-        return analysis
+        try:
+            return analyze_log(payload, store)
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from error
 
     @app.get("/api/analyses")
     def history():
@@ -120,6 +93,23 @@ def create_app(db_path: Path | None = None) -> FastAPI:
         if analysis is None:
             raise HTTPException(404, "Analysis not found.")
         return analysis
+
+    @app.get("/api/analyses/{analysis_id}/export")
+    def export_analysis(analysis_id: str, format: str = "text"):
+        analysis = store.get(analysis_id)
+        if analysis is None:
+            raise HTTPException(404, "Analysis not found.")
+        if format not in {"text", "json"}:
+            raise HTTPException(422, "Choose text or json export.")
+        extension = "json" if format == "json" else "txt"
+        content = analysis.model_dump_json(indent=2) if format == "json" else text_report(analysis)
+        return Response(
+            content,
+            media_type="application/json" if format == "json" else "text/plain",
+            headers={
+                "Content-Disposition": f'attachment; filename="loglens-{analysis.id[:8]}.{extension}"'
+            },
+        )
 
     @app.post(
         "/api/analyses/{analysis_id}/incidents/{incident_id}/resolution", response_model=Analysis
